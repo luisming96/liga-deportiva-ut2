@@ -1,0 +1,13 @@
+<header class="cabecera-pagina">
+  <div class="container">
+    <h1>{{ titulo }}</h1>
+  </div>
+</header>
+
+<main class="container my-4">
+  <app-sesion-usuario
+    [usuario]="usuario"
+    (cerrarSesion)="cerrarSesion()"
+  ></app-sesion-usuario>
+  <p>Has iniciado sesión correctamente.</p>
+</main>

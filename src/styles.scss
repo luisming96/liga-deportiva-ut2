@@ -5,12 +5,10 @@
 body {
   background-color: #f5f7fb;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  margin: 0;
 }
 
 app-root {
-  display: flex;
-  flex-direction: column;
+  display: block;
   min-height: 100vh;
 }

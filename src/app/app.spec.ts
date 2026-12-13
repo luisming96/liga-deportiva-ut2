@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { App } from './app';
+import { Footer } from './shared/components/footer/footer';
+import { Navbar } from './shared/components/navbar/navbar';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -9,7 +11,9 @@ describe('App', () => {
         RouterModule.forRoot([])
       ],
       declarations: [
-        App
+        App,
+        Navbar,
+        Footer
       ],
     }).compileComponents();
   });
@@ -20,10 +24,13 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', () => {
+  it('should render the main page layout', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, liga-deportiva-ut2-app');
+    expect(compiled.querySelector('.page-layout')).not.toBeNull();
+    expect(compiled.querySelector('app-navbar')).not.toBeNull();
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
+    expect(compiled.querySelector('app-footer')).not.toBeNull();
   });
 });
