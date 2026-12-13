@@ -24,36 +24,79 @@
         <div class="row g-3">
           <div class="col-md-4">
             <label for="deporte" class="form-label">Deporte</label>
-            <select id="deporte" name="deporte" class="form-select" [(ngModel)]="datosPartido.deporte" required>
+            <select
+              id="deporte"
+              name="deporte"
+              class="form-select"
+              [(ngModel)]="datosPartido.deporte"
+              required
+            >
               <option value="" disabled>Selecciona un deporte</option>
-              <option *ngFor="let deporte of deportes" [value]="deporte">{{ deporte }}</option>
+              <option *ngFor="let deporte of deportes" [value]="deporte">
+                {{ deporte }}
+              </option>
             </select>
           </div>
           <div class="col-md-4">
             <label for="equipoLocal" class="form-label">Equipo local</label>
-            <select id="equipoLocal" name="equipoLocal" class="form-select" [(ngModel)]="datosPartido.equipoLocal" required>
+            <select
+              id="equipoLocal"
+              name="equipoLocal"
+              class="form-select"
+              [(ngModel)]="datosPartido.equipoLocal"
+              required
+            >
               <option value="" disabled>Selecciona un equipo</option>
-              <option *ngFor="let equipo of equipos" [value]="equipo">{{ equipo }}</option>
+              <option *ngFor="let equipo of equipos" [value]="equipo">
+                {{ equipo }}
+              </option>
             </select>
           </div>
           <div class="col-md-4">
             <label for="equipoVisitante" class="form-label">Equipo visitante</label>
-            <select id="equipoVisitante" name="equipoVisitante" class="form-select" [(ngModel)]="datosPartido.equipoVisitante" required>
+            <select
+              id="equipoVisitante"
+              name="equipoVisitante"
+              class="form-select"
+              [(ngModel)]="datosPartido.equipoVisitante"
+              required
+            >
               <option value="" disabled>Selecciona un equipo</option>
-              <option *ngFor="let equipo of equipos" [value]="equipo">{{ equipo }}</option>
+              <option *ngFor="let equipo of equipos" [value]="equipo">
+                {{ equipo }}
+              </option>
             </select>
           </div>
           <div class="col-md-4">
             <label for="arbitro" class="form-label">Usuario árbitro</label>
-            <input id="arbitro" name="arbitro" class="form-control" [(ngModel)]="datosPartido.arbitro" required>
+            <input
+              id="arbitro"
+              name="arbitro"
+              class="form-control"
+              [(ngModel)]="datosPartido.arbitro"
+              required
+            >
           </div>
           <div class="col-md-4">
             <label for="fecha" class="form-label">Fecha</label>
-            <input id="fecha" name="fecha" type="date" class="form-control" [(ngModel)]="datosPartido.fecha" required>
+            <input
+              id="fecha"
+              name="fecha"
+              type="date"
+              class="form-control"
+              [(ngModel)]="datosPartido.fecha"
+              required
+            >
           </div>
           <div class="col-md-4">
             <label for="ubicacion" class="form-label">Ubicación</label>
-            <input id="ubicacion" name="ubicacion" class="form-control" [(ngModel)]="datosPartido.ubicacion" required>
+            <input
+              id="ubicacion"
+              name="ubicacion"
+              class="form-control"
+              [(ngModel)]="datosPartido.ubicacion"
+              required
+            >
           </div>
         </div>
         <div class="mt-3">
@@ -61,7 +104,13 @@
             {{ editarId ? 'Guardar cambios' : 'Crear partido' }}
           </button>
           @if (editarId) {
-            <button class="btn btn-secondary" type="button" (click)="cancelarEdicion()">Cancelar</button>
+            <button
+              class="btn btn-secondary"
+              type="button"
+              (click)="cancelarEdicion()"
+            >
+              Cancelar
+            </button>
           }
         </div>
       </form>
@@ -86,17 +135,24 @@
               <p class="mb-2">
                 Estado: {{ partido.estado }}
                 @if (partido.resultadoFinal) {
-                  · Resultado: {{ partido.resultadoFinal.golesLocal }} - {{ partido.resultadoFinal.golesVisitante }}
+                  · Resultado: {{ partido.resultadoFinal.golesLocal }} -
+                  {{ partido.resultadoFinal.golesVisitante }}
                 }
               </p>
 
               @if (tipo === 'admin') {
-                <button class="btn btn-outline-primary btn-sm" type="button" (click)="editarPartido(partido)">
+                <button
+                  class="btn btn-outline-primary btn-sm"
+                  type="button"
+                  (click)="editarPartido(partido)"
+                >
                   Modificar
                 </button>
                 @if (partido.estado === 'revision') {
                   <form class="mt-3" (ngSubmit)="confirmarRevision(partido)">
-                    <p class="mb-2">Los capitanes indicaron resultados distintos. Confirma el resultado:</p>
+                    <p class="mb-2">
+                      Los capitanes indicaron resultados distintos. Confirma el resultado:
+                    </p>
                     <div class="d-flex gap-2">
                       <input
                         class="form-control"

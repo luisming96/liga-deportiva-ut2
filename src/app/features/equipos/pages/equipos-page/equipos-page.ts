@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
   styleUrl: './equipos-page.scss',
 })
 export class EquiposPage {
-equipos = [
+  equipos = [
     {
       nombre: 'Los Halcones',
       competicion: 'futbol',
