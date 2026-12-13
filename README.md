@@ -1,18 +1,19 @@
-# Liga Deportiva - Proyecto UT2
+# Liga Deportiva - UT2
 
-Proyecto Angular y Bootstrap 5 para la segunda unidad de Framework. Incluye las páginas de
-inicio, equipos, jugadores, registro, inicio de sesión y panel de usuario.
+Este es el proyecto de la segunda unidad de Framework. La web sirve para ver los equipos y
+jugadores de la liga. También tiene registro, inicio de sesión y un panel distinto según el
+tipo de usuario.
 
-## Ejecución local
+## Para ejecutarlo
 
-En una terminal, inicia Angular:
+En una terminal, desde la carpeta principal:
 
 ```powershell
 npm install
 npm start
 ```
 
-En otra terminal, inicia la API:
+En otra terminal, inicia el servidor:
 
 ```powershell
 cd server
@@ -20,44 +21,41 @@ npm install
 npm start
 ```
 
-La aplicación estará disponible en `http://localhost:4200` y la API en
-`http://localhost:3000`. Angular reenvía las peticiones de usuarios, partidos y cierre de
-sesión a la API local. Para validar los permisos y el flujo de resultados, ejecuta
-`npm --prefix server test`.
+La web se abre en `http://localhost:4200` y el servidor en `http://localhost:3000`. El proxy de
+Angular envía al servidor las peticiones de registro, partidos y cierre de sesión.
 
-## Usuarios
+## Usuarios y partidos
 
-La API guarda los usuarios en `server/usuarios.json`. El registro crea usuarios de tipo
-`normal`, guarda la contraseña cifrada y permite seleccionar el equipo. Para probar los otros
-roles localmente, registra cada cuenta y cambia su campo `tipo` en ese archivo a `admin`,
-`capitan` o `arbitro`; el equipo del capitán se elige durante el registro. Después, inicia
-sesión de nuevo con esa cuenta.
+Los usuarios se guardan en `server/usuarios.json` y los partidos en `server/partidos.json`.
+Al registrarse hay que elegir un equipo. Las cuentas nuevas tienen el tipo `normal` y la
+contraseña se guarda cifrada.
 
-La API ofrece:
+Para probar los otros paneles en local, registra una cuenta y cambia su campo `tipo` en
+`usuarios.json` por `admin`, `capitan` o `arbitro`. En el caso de un capitán, deja también el
+equipo que le corresponde. Después, vuelve a iniciar sesión con esa cuenta. El formulario no
+permite que alguien se registre directamente como administrador.
 
-- `POST /usuarios` para registrar un usuario.
-- `GET /usuarios?usuario=...` para iniciar sesión, enviando la contraseña en la cabecera
-  `x-password`.
-- `GET /partidos` para consultar los partidos visibles para el rol autenticado.
-- `POST /partidos` y `PUT /partidos/:id` para que el administrador cree o modifique partidos.
-- `POST /partidos/:id/resultados` para que cada capitán informe el resultado tras la fecha.
-- `PUT /partidos/:id/revisar` para que el administrador confirme un resultado discrepante.
+El administrador puede crear y modificar partidos. Los árbitros ven los que tienen asignados y
+los usuarios y capitanes ven los de su equipo. Después del partido, los capitanes envían el
+resultado. Si los dos resultados son distintos, el administrador lo revisa.
 
-Los partidos se guardan en `server/partidos.json`. Los capitanes de ambos equipos informan el
-resultado: si coincide, queda confirmado; si no, queda pendiente de revisión administrativa.
-Los árbitros solo ven sus partidos y los usuarios/capitanes ven los de su equipo. La API
-comprueba el rol y usa un token de sesión para estas operaciones.
+Para ejecutar las pruebas del servidor:
 
-## Despliegue en Render
-
-Configura un servicio web desde la raíz del repositorio con estos comandos:
-
-```text
-Build command: npm install && npm run build && npm --prefix server install
-Start command: npm --prefix server start
+```powershell
+npm --prefix server test
 ```
 
-El servidor usa el puerto indicado por Render y sirve tanto la API como la versión compilada
-de Angular. No necesita MongoDB; los usuarios y partidos se guardan en archivos JSON locales.
+## Render
 
-Las capturas de las páginas están en `documentacion/capturas`.
+La web está publicada en <https://liga-deportiva-ut2-tcxq.onrender.com/>.
+
+En Render se usan estos comandos:
+
+```text
+Build: npm install && npm run build && npm --prefix server install
+Start: npm --prefix server start
+```
+
+No he configurado MongoDB: los datos se guardan en los JSON, tal como se permitió para la
+práctica. En el servicio gratuito de Render los archivos pueden perderse al reiniciar o volver
+a desplegar la aplicación.
