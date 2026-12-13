@@ -2,5 +2,17 @@
   "/usuarios": {
     "target": "http://127.0.0.1:3000",
     "secure": false
+  },
+  "/partidos": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false
+  },
+  "/partidos/**": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false
+  },
+  "/cerrar-sesion": {
+    "target": "http://127.0.0.1:3000",
+    "secure": false
   }
 }

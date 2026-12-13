@@ -9,5 +9,149 @@
     [usuario]="usuario"
     (cerrarSesion)="cerrarSesion()"
   ></app-sesion-usuario>
-  <p>Has iniciado sesión correctamente.</p>
+
+  @if (error) {
+    <p class="alert alert-danger" role="alert">{{ error }}</p>
+  }
+  @if (mensaje) {
+    <p class="alert alert-success" role="status">{{ mensaje }}</p>
+  }
+
+  @if (tipo === 'admin') {
+    <section class="card card-body mb-4">
+      <h2 class="h4">{{ editarId ? 'Modificar partido' : 'Crear partido' }}</h2>
+      <form (ngSubmit)="guardarPartido()">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="deporte" class="form-label">Deporte</label>
+            <select id="deporte" name="deporte" class="form-select" [(ngModel)]="datosPartido.deporte" required>
+              <option value="" disabled>Selecciona un deporte</option>
+              <option *ngFor="let deporte of deportes" [value]="deporte">{{ deporte }}</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="equipoLocal" class="form-label">Equipo local</label>
+            <select id="equipoLocal" name="equipoLocal" class="form-select" [(ngModel)]="datosPartido.equipoLocal" required>
+              <option value="" disabled>Selecciona un equipo</option>
+              <option *ngFor="let equipo of equipos" [value]="equipo">{{ equipo }}</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="equipoVisitante" class="form-label">Equipo visitante</label>
+            <select id="equipoVisitante" name="equipoVisitante" class="form-select" [(ngModel)]="datosPartido.equipoVisitante" required>
+              <option value="" disabled>Selecciona un equipo</option>
+              <option *ngFor="let equipo of equipos" [value]="equipo">{{ equipo }}</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="arbitro" class="form-label">Usuario árbitro</label>
+            <input id="arbitro" name="arbitro" class="form-control" [(ngModel)]="datosPartido.arbitro" required>
+          </div>
+          <div class="col-md-4">
+            <label for="fecha" class="form-label">Fecha</label>
+            <input id="fecha" name="fecha" type="date" class="form-control" [(ngModel)]="datosPartido.fecha" required>
+          </div>
+          <div class="col-md-4">
+            <label for="ubicacion" class="form-label">Ubicación</label>
+            <input id="ubicacion" name="ubicacion" class="form-control" [(ngModel)]="datosPartido.ubicacion" required>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button class="btn btn-primary me-2" type="submit">
+            {{ editarId ? 'Guardar cambios' : 'Crear partido' }}
+          </button>
+          @if (editarId) {
+            <button class="btn btn-secondary" type="button" (click)="cancelarEdicion()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </section>
+  }
+
+  <section>
+    <h2 class="h4">Partidos</h2>
+    @if (cargando) {
+      <p>Cargando partidos...</p>
+    } @else if (partidos.length === 0) {
+      <p>No hay partidos para mostrar.</p>
+    } @else {
+      <div class="row g-3">
+        <div class="col-md-6" *ngFor="let partido of partidos">
+          <article class="card h-100">
+            <div class="card-body">
+              <h3 class="h5">{{ partido.equipoLocal }} - {{ partido.equipoVisitante }}</h3>
+              <p class="mb-1">{{ partido.deporte }} · {{ partido.fecha }}</p>
+              <p class="mb-1">Ubicación: {{ partido.ubicacion }}</p>
+              <p class="mb-2">Árbitro: {{ partido.arbitro }}</p>
+              <p class="mb-2">
+                Estado: {{ partido.estado }}
+                @if (partido.resultadoFinal) {
+                  · Resultado: {{ partido.resultadoFinal.golesLocal }} - {{ partido.resultadoFinal.golesVisitante }}
+                }
+              </p>
+
+              @if (tipo === 'admin') {
+                <button class="btn btn-outline-primary btn-sm" type="button" (click)="editarPartido(partido)">
+                  Modificar
+                </button>
+                @if (partido.estado === 'revision') {
+                  <form class="mt-3" (ngSubmit)="confirmarRevision(partido)">
+                    <p class="mb-2">Los capitanes indicaron resultados distintos. Confirma el resultado:</p>
+                    <div class="d-flex gap-2">
+                      <input
+                        class="form-control"
+                        type="number"
+                        min="0"
+                        aria-label="Goles del equipo local"
+                        [name]="'revisionLocal' + partido.id"
+                        [(ngModel)]="revisiones[partido.id].golesLocal"
+                        required
+                      >
+                      <input
+                        class="form-control"
+                        type="number"
+                        min="0"
+                        aria-label="Goles del equipo visitante"
+                        [name]="'revisionVisitante' + partido.id"
+                        [(ngModel)]="revisiones[partido.id].golesVisitante"
+                        required
+                      >
+                      <button class="btn btn-warning" type="submit">Confirmar</button>
+                    </div>
+                  </form>
+                }
+              }
+
+              @if (tipo === 'capitan' && fechaPasada(partido) && partido.estado !== 'confirmado') {
+                <form class="mt-3" (ngSubmit)="enviarResultado(partido)">
+                  <label class="form-label">Enviar resultado (local - visitante)</label>
+                  <div class="d-flex gap-2">
+                    <input
+                      class="form-control"
+                      type="number"
+                      min="0"
+                      aria-label="Goles del equipo local"
+                      [name]="'resultadoLocal' + partido.id"
+                      [(ngModel)]="resultados[partido.id].golesLocal"
+                      required
+                    >
+                    <input
+                      class="form-control"
+                      type="number"
+                      min="0"
+                      aria-label="Goles del equipo visitante"
+                      [name]="'resultadoVisitante' + partido.id"
+                      [(ngModel)]="resultados[partido.id].golesVisitante"
+                      required
+                    >
+                    <button class="btn btn-primary" type="submit">Enviar</button>
+                  </div>
+                </form>
+              }
+            </div>
+          </article>
+        </div>
+      </div>
+    }
+  </section>
 </main>

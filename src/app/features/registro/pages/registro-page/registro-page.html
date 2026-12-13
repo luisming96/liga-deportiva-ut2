@@ -20,6 +20,22 @@
         </div>
 
         <div class="mb-3">
+          <label for="equipo" class="form-label">Equipo</label>
+          <select
+            id="equipo"
+            name="equipo"
+            class="form-select"
+            [(ngModel)]="equipo"
+            required
+          >
+            <option value="" disabled>Selecciona tu equipo</option>
+            <option *ngFor="let nombreEquipo of equipos" [value]="nombreEquipo">
+              {{ nombreEquipo }}
+            </option>
+          </select>
+        </div>
+
+        <div class="mb-3">
           <label for="password" class="form-label">Contraseña</label>
           <input
             id="password"

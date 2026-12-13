@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { SesionUsuario } from '../../../../shared/components/sesion-usuario/sesion-usuario';
+import { PartidoService } from '../../../../shared/services/partido.service';
 import { TipoUsuario, UsuarioService } from '../../../../shared/services/usuario.service';
 import { PanelPage } from './panel-page';
 
@@ -8,25 +12,40 @@ describe('PanelPage', () => {
   let fixture: ComponentFixture<PanelPage>;
   let datosRuta: { titulo: string; tipo: TipoUsuario };
   let usuarioService: jasmine.SpyObj<UsuarioService>;
+  let partidoService: jasmine.SpyObj<PartidoService>;
   let router: jasmine.SpyObj<Router>;
 
   beforeEach(async () => {
     datosRuta = { titulo: 'Panel de usuario', tipo: 'normal' };
     usuarioService = jasmine.createSpyObj<UsuarioService>(
       'UsuarioService',
-      ['obtenerSesion', 'obtenerRuta', 'cerrarSesion']
+      ['obtenerSesion', 'obtenerRuta', 'cerrarSesion', 'revocarSesion']
     );
+    partidoService = jasmine.createSpyObj<PartidoService>('PartidoService', [
+      'listar',
+      'crear',
+      'modificar',
+      'enviarResultado',
+      'revisar'
+    ]);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
-    usuarioService.obtenerSesion.and.returnValue({ usuario: 'prueba', tipo: 'normal' });
+    usuarioService.obtenerSesion.and.returnValue({
+      usuario: 'prueba',
+      tipo: 'normal',
+      token: 'token-prueba'
+    });
+    partidoService.listar.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       declarations: [PanelPage, SesionUsuario],
+      imports: [CommonModule, FormsModule],
       providers: [
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { data: datosRuta } }
         },
         { provide: UsuarioService, useValue: usuarioService },
+        { provide: PartidoService, useValue: partidoService },
         { provide: Router, useValue: router }
       ]
     }).compileComponents();
@@ -58,6 +77,7 @@ describe('PanelPage', () => {
     crearPanel();
 
     expect(fixture.componentInstance.usuario).toBe('prueba');
+    expect(partidoService.listar).toHaveBeenCalledWith('token-prueba');
     expect(router.navigate).not.toHaveBeenCalled();
   });
 });

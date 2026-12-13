@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { UsuarioService } from '../../../../shared/services/usuario.service';
+import { EQUIPOS_LIGA } from '../../../../shared/services/partido.service';
 
 @Component({
   selector: 'app-registro-page',
@@ -11,6 +12,8 @@ import { UsuarioService } from '../../../../shared/services/usuario.service';
 export class RegistroPage {
   usuario = '';
   password = '';
+  equipo = '';
+  equipos = EQUIPOS_LIGA;
   mensaje = '';
   error = '';
 
@@ -20,11 +23,12 @@ export class RegistroPage {
     this.mensaje = '';
     this.error = '';
 
-    this.usuarioService.registrar(this.usuario, this.password).subscribe({
+    this.usuarioService.registrar(this.usuario, this.password, this.equipo).subscribe({
       next: respuesta => {
         this.mensaje = respuesta.mensaje;
         this.usuario = '';
         this.password = '';
+        this.equipo = '';
       },
       error: (error: HttpErrorResponse) => {
         this.error = error.status === 409

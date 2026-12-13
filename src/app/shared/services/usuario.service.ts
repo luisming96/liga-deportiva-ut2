@@ -7,6 +7,8 @@ export type TipoUsuario = 'normal' | 'admin' | 'capitan' | 'arbitro';
 export interface Usuario {
   usuario: string;
   tipo: TipoUsuario;
+  equipo?: string;
+  token: string;
 }
 
 @Injectable({
@@ -17,8 +19,18 @@ export class UsuarioService {
 
   constructor(private http: HttpClient) {}
 
-  registrar(usuario: string, password: string): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(this.apiUrl, { usuario: usuario.trim(), password });
+  registrar(usuario: string, password: string, equipo: string): Observable<{ mensaje: string }> {
+    return this.http.post<{ mensaje: string }>(this.apiUrl, {
+      usuario: usuario.trim(),
+      password,
+      equipo
+    });
+  }
+
+  revocarSesion(token: string): Observable<void> {
+    return this.http.post<void>('/cerrar-sesion', {}, {
+      headers: new HttpHeaders({ Authorization: `Bearer ${token}` })
+    });
   }
 
   iniciarSesion(usuario: string, password: string): Observable<Usuario> {
@@ -44,22 +56,25 @@ export class UsuarioService {
   guardarSesion(usuario: Usuario): void {
     sessionStorage.setItem('usuario', usuario.usuario);
     sessionStorage.setItem('tipoUsuario', usuario.tipo);
+    sessionStorage.setItem('token', usuario.token);
   }
 
   obtenerSesion(): Usuario | null {
     const usuario = sessionStorage.getItem('usuario');
     const tipo = sessionStorage.getItem('tipoUsuario');
+    const token = sessionStorage.getItem('token');
 
-    if (!usuario || !tipo || !this.esTipoUsuario(tipo)) {
+    if (!usuario || !tipo || !token || !this.esTipoUsuario(tipo)) {
       return null;
     }
 
-    return { usuario, tipo };
+    return { usuario, tipo, token };
   }
 
   cerrarSesion(): void {
     sessionStorage.removeItem('usuario');
     sessionStorage.removeItem('tipoUsuario');
+    sessionStorage.removeItem('token');
   }
 
   private esTipoUsuario(tipo: string): tipo is TipoUsuario {
